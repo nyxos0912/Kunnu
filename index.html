@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a151e" />
+    <title>Happy Birthday · 29 December</title>
+    <meta
+      name="description"
+      content="A warm, interactive static birthday keepsake for 29 December featuring a personal letter, a framed group photograph, and interactive birthday candles to blow out for a wish."
+    />
+    <meta property="og:title" content="Happy Birthday · 29 December" />
+    <meta
+      property="og:description"
+      content="A warm, interactive static birthday keepsake for 29 December featuring a personal letter, a framed group photograph, and interactive birthday candles to blow out for a wish."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Elegant editorial serif + clean warm sans-serif (gracefully falls back offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Static stylesheet (relative path for GitHub Pages compatibility) -->
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Ambient floating stars & subtle golden dust particles -->
+    <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+    <!-- Soft background candlelight glow overlays -->
+    <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+
+    <!-- Subtle acoustic guitar sound toggle (starts gently on first tap) -->
+    <button
+      type="button"
+      id="btn-sound"
+      class="sound-toggle"
+      aria-pressed="false"
+      aria-label="Turn guitar music on"
+      title="Toggle gentle guitar music"
+    >
+      <svg
+        class="sound-toggle__icon sound-toggle__icon--on"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+      <svg
+        class="sound-toggle__icon sound-toggle__icon--off"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <line x1="23" y1="9" x2="17" y2="15" />
+        <line x1="17" y1="9" x2="23" y2="15" />
+      </svg>
+      <span class="sound-toggle__label" id="sound-label">Guitar off</span>
+    </button>
+
+    <!-- Main single-page experience containing both screens -->
+    <main class="app-shell">
+      <!-- ================================================================
+           PAGE 1 – THE BIRTHDAY WELCOME SCREEN
+           ================================================================ -->
+      <section
+        id="page-welcome"
+        class="screen screen--welcome is-active"
+        aria-label="Birthday welcome screen"
+      >
+        <div class="welcome-inner">
+          <!-- Quiet, unboxed date line -->
+          <p class="date-kicker">
+            <span>29 December</span>
+            <span class="kicker-dot" aria-hidden="true">·</span>
+            <span>A small keepsake for you</span>
+          </p>
+
+          <!-- EDITABLE: Main birthday heading -->
+          <h1 class="welcome-heading">
+            Happy <em>Birthday</em>
+          </h1>
+
+          <!-- Delicate hairline divider with central four-point star -->
+          <div class="editorial-rule" aria-hidden="true">
+            <span class="editorial-rule__line"></span>
+            <svg class="editorial-rule__star" viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
+              <path d="M8 0c.4 4.1 3.9 7.6 8 8-4.1.4-7.6 3.9-8 8-.4-4.1-3.9-7.6-8-8 4.1-.4 7.6-3.9 8-8z" />
+            </svg>
+            <span class="editorial-rule__line"></span>
+          </div>
+
+          <!-- ============================================================
+               EDITABLE BIRTHDAY MESSAGE
+               Feel free to edit every word below to make it personal!
+               ============================================================ -->
+          <div class="welcome-message" id="birthday-message">
+            <p>
+              Another year of late-night conversations, questionable plans that somehow
+              turned into our best stories, and the kind of laughs that actually leave
+              your cheeks hurting.
+            </p>
+            <p>
+              I didn't want to send just another birthday text that gets buried under
+              notifications today. So I made a quiet little corner of the internet for
+              you instead—because the people who make ordinary days feel lighter deserve
+              to be celebrated properly.
+            </p>
+            <p class="welcome-message__signoff">
+              Here's to everything ahead. I'm really glad we get to do life as friends.
+            </p>
+          </div>
+          <!-- END EDITABLE BIRTHDAY MESSAGE -->
+
+          <!-- Subtle decorative progress hint -->
+          <div class="welcome-cta-wrap">
+            <button
+              type="button"
+              id="btn-begin"
+              class="btn btn--primary"
+              aria-controls="page-celebration"
+            >
+              <span>Let's Begin ✨</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PAGE 2 – OUR PHOTO & THE BIRTHDAY CAKE
+           ================================================================ -->
+      <section
+        id="page-celebration"
+        class="screen screen--celebration"
+        aria-label="Group photo and interactive birthday cake"
+        hidden
+      >
+        <div class="celebration-inner">
+          <!-- Quiet return link -->
+          <div class="celebration-nav">
+            <button type="button" id="btn-back" class="text-back-btn">
+              <span aria-hidden="true">←</span>
+              <span>Back to the note</span>
+            </button>
+            <span class="nav-date">29 December</span>
+          </div>
+
+          <!-- 1. GROUP PHOTOGRAPH -->
+          <div class="memory-block reveal-item">
+            <figure class="photo-print-frame">
+              <div class="photo-viewport" id="photo-viewport">
+                <!-- ======================================================
+                     GROUP PHOTOGRAPH
+                     Stored locally in assets/group-photo.jpg
+                     ====================================================== -->
+                <img
+                  id="group-photo"
+                  class="group-photo"
+                  src="./assets/group-photo.jpg"
+                  alt="Four friends jumping and laughing together under winter trees"
+                  referrerpolicy="no-referrer"
+                  loading="eager"
+                />
+
+                <!-- Graceful placeholder shown ONLY until [GROUP_PHOTO_1] is replaced -->
+                <div class="photo-placeholder" id="photo-placeholder" hidden>
+                  <div class="photo-placeholder__inner">
+                    <svg
+                      class="photo-placeholder__icon"
+                      viewBox="0 0 48 48"
+                      width="44"
+                      height="44"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="6" y="10" width="36" height="28" rx="4" />
+                      <circle cx="17" cy="20" r="3" />
+                      <path d="M6 32l10-9a2 2 0 0 1 2.7 0L27 31l5-5a2 2 0 0 1 2.8 0L42 33" />
+                    </svg>
+                    <p class="photo-placeholder__title">Your group photograph goes here</p>
+                    <p class="photo-placeholder__hint">
+                      Save your photo inside <code>assets/</code> and replace
+                      <code>[GROUP_PHOTO_1]</code> in <code>index.html</code> with its path.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- EDITABLE: Quiet caption beneath the photograph -->
+              <figcaption class="photo-caption">
+                <span>One of my favorite memories with all of us</span>
+                <span class="kicker-dot" aria-hidden="true">·</span>
+                <span>29 December</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Hairline separator between photo and cake -->
+          <div class="editorial-rule editorial-rule--wide reveal-item" aria-hidden="true">
+            <span class="editorial-rule__line"></span>
+            <svg class="editorial-rule__star" viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
+              <path d="M8 0c.4 4.1 3.9 7.6 8 8-4.1.4-7.6 3.9-8 8-.4-4.1-3.9-7.6-8-8 4.1-.4 7.6-3.9 8-8z" />
+            </svg>
+            <span class="editorial-rule__line"></span>
+          </div>
+
+          <!-- 2. INTERACTIVE BIRTHDAY CAKE -->
+          <div class="cake-block reveal-item" id="cake-block">
+            <p class="cake-instruction" id="cake-instruction">
+              Now make a wish and blow out the candles! 🕯️
+            </p>
+
+            <!-- Interactive cake stage (supports tapping the candles directly too) -->
+            <div
+              class="cake-stage"
+              id="cake-stage"
+              role="group"
+              aria-label="Birthday cake with five candles"
+            >
+              <!-- Warm ambient halo illuminated by the lit candle flames -->
+              <div class="cake-halo" id="cake-halo" aria-hidden="true"></div>
+
+              <!-- Hand-crafted layered SVG birthday cake with 5 tapered candles, flames & smoke -->
+              <svg
+                class="cake-svg"
+                viewBox="0 0 360 320"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="Illustrated two-tier birthday cake with five lit candles"
+              >
+                <defs>
+                  <!-- Soft pedestal shadow -->
+                  <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#0a070d" stop-opacity="0.72" />
+                    <stop offset="70%" stop-color="#0a070d" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#0a070d" stop-opacity="0" />
+                  </radialGradient>
+
+                  <!-- Porcelain cake stand gradients -->
+                  <linearGradient id="standTopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#d8cec3" />
+                    <stop offset="28%" stop-color="#f7f1ea" />
+                    <stop offset="68%" stop-color="#ebe2d7" />
+                    <stop offset="100%" stop-color="#c9beb2" />
+                  </linearGradient>
+                  <linearGradient id="standStemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#b9aea2" />
+                    <stop offset="35%" stop-color="#f3ece4" />
+                    <stop offset="65%" stop-color="#ded4c8" />
+                    <stop offset="100%" stop-color="#a89c90" />
+                  </linearGradient>
+
+                  <!-- Cream buttercream cake body gradients -->
+                  <linearGradient id="bottomTierGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#dfd0c2" />
+                    <stop offset="22%" stop-color="#f8efe5" />
+                    <stop offset="56%" stop-color="#f2e4d5" />
+                    <stop offset="86%" stop-color="#e3cfbc" />
+                    <stop offset="100%" stop-color="#c9b3a0" />
+                  </linearGradient>
+                  <linearGradient id="topTierGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#e3d4c6" />
+                    <stop offset="26%" stop-color="#fcf4ec" />
+                    <stop offset="62%" stop-color="#f4e6d8" />
+                    <stop offset="100%" stop-color="#cfbaa8" />
+                  </linearGradient>
+
+                  <!-- Soft dusty-berry icing glaze -->
+                  <linearGradient id="berryGlaze" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#e6a6a8" />
+                    <stop offset="45%" stop-color="#d48487" />
+                    <stop offset="100%" stop-color="#b66368" />
+                  </linearGradient>
+                  <linearGradient id="berryGlazeTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#efc0be" />
+                    <stop offset="55%" stop-color="#dc9395" />
+                    <stop offset="100%" stop-color="#c27277" />
+                  </linearGradient>
+
+                  <!-- Candle wax gradients -->
+                  <linearGradient id="candleGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#c89a56" />
+                    <stop offset="40%" stop-color="#f6dfb0" />
+                    <stop offset="100%" stop-color="#b98744" />
+                  </linearGradient>
+                  <linearGradient id="candleIvory" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#cfc2b4" />
+                    <stop offset="40%" stop-color="#fff8f0" />
+                    <stop offset="100%" stop-color="#c4b5a5" />
+                  </linearGradient>
+                  <linearGradient id="candleRose" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ba787b" />
+                    <stop offset="40%" stop-color="#f2cfd0" />
+                    <stop offset="100%" stop-color="#a66467" />
+                  </linearGradient>
+
+                  <!-- Candle flame radial glow -->
+                  <radialGradient id="flameGlow" cx="50%" cy="55%" r="50%">
+                    <stop offset="0%" stop-color="#ffdfa0" stop-opacity="0.72" />
+                    <stop offset="50%" stop-color="#f5a94c" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#f5a94c" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="flameOuter" x1="50%" y1="100%" x2="50%" y2="0%">
+                    <stop offset="0%" stop-color="#e87a2e" />
+                    <stop offset="52%" stop-color="#f7b74d" />
+                    <stop offset="100%" stop-color="#ffe7a0" />
+                  </linearGradient>
+                  <linearGradient id="flameInner" x1="50%" y1="100%" x2="50%" y2="0%">
+                    <stop offset="0%" stop-color="#ffd27d" />
+                    <stop offset="65%" stop-color="#fff8e1" />
+                    <stop offset="100%" stop-color="#ffffff" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Floor shadow -->
+                <ellipse cx="180" cy="296" rx="116" ry="14" fill="url(#floorShadow)" />
+
+                <!-- Cake stand base & stem -->
+                <path
+                  d="M126 293 C126 286, 152 280, 180 280 C208 280, 234 286, 234 293 C234 298, 210 301, 180 301 C150 301, 126 298, 126 293 Z"
+                  fill="url(#standTopGrad)"
+                />
+                <path
+                  d="M167 254 L193 254 C191 268, 200 280, 212 286 L148 286 C160 280, 169 268, 167 254 Z"
+                  fill="url(#standStemGrad)"
+                />
+                <!-- Decorative brass ring on stem -->
+                <ellipse cx="180" cy="264" rx="14" ry="3.2" fill="#d9b578" opacity="0.85" />
+
+                <!-- Cake stand plate -->
+                <ellipse cx="180" cy="252" rx="118" ry="16" fill="#c7bbb0" />
+                <ellipse cx="180" cy="249" rx="118" ry="15" fill="url(#standTopGrad)" />
+                <ellipse cx="180" cy="248" rx="108" ry="11.5" fill="none" stroke="#d9b578" stroke-width="0.9" opacity="0.55" />
+
+                <!-- BOTTOM TIER -->
+                <g class="cake-tier-bottom">
+                  <path
+                    d="M84 188 L84 240 C84 252, 276 252, 276 240 L276 188 Z"
+                    fill="url(#bottomTierGrad)"
+                  />
+                  <!-- Subtle buttercream band shadow -->
+                  <path
+                    d="M84 214 C120 223, 240 223, 276 214"
+                    fill="none"
+                    stroke="#d2bc9f"
+                    stroke-width="1.2"
+                    opacity="0.45"
+                  />
+                  <!-- Gold trim pearls along base -->
+                  <g fill="#f3dfc4">
+                    <circle cx="91" cy="243" r="4.5" />
+                    <circle cx="101" cy="246" r="4.8" />
+                    <circle cx="112" cy="248" r="5" />
+                    <circle cx="124" cy="250" r="5" />
+                    <circle cx="136" cy="251" r="5" />
+                    <circle cx="149" cy="252" r="5" />
+                    <circle cx="162" cy="252.5" r="5" />
+                    <circle cx="174" cy="253" r="5" />
+                    <circle cx="186" cy="253" r="5" />
+                    <circle cx="198" cy="252.5" r="5" />
+                    <circle cx="211" cy="252" r="5" />
+                    <circle cx="224" cy="251" r="5" />
+                    <circle cx="236" cy="250" r="5" />
+                    <circle cx="248" cy="248" r="5" />
+                    <circle cx="259" cy="246" r="4.8" />
+                    <circle cx="269" cy="243" r="4.5" />
+                  </g>
+                  <!-- Subtle tiny golden pearls dotted around bottom tier -->
+                  <g fill="#d8ab62" opacity="0.82">
+                    <circle cx="108" cy="228" r="2.2" />
+                    <circle cx="136" cy="233" r="1.9" />
+                    <circle cx="164" cy="226" r="2.2" />
+                    <circle cx="196" cy="234" r="2.1" />
+                    <circle cx="226" cy="228" r="1.8" />
+                    <circle cx="252" cy="232" r="2.2" />
+                  </g>
+
+                  <!-- Top surface of bottom tier -->
+                  <ellipse cx="180" cy="188" rx="96" ry="15" fill="#e9b2b3" />
+                  <!-- Cascading dusty-rose drip on bottom tier -->
+                  <path
+                    d="M84 188
+                       C84 196, 87 205, 92 205 C96 205, 97 197, 102 197 C108 197, 109 216, 115 216 C121 216, 122 200, 129 200
+                       C136 200, 138 212, 144 212 C150 212, 152 202, 160 202 C168 202, 170 222, 177 222 C184 222, 186 203, 194 203
+                       C202 203, 204 214, 211 214 C217 214, 220 201, 227 201 C234 201, 236 218, 243 218 C250 218, 251 200, 258 198
+                       C264 197, 266 208, 271 208 C274 208, 276 196, 276 188
+                       C276 199, 84 199, 84 188 Z"
+                    fill="url(#berryGlaze)"
+                  />
+                  <!-- Subtle highlight along drip curve -->
+                  <path
+                    d="M113 210 C114 212, 116 212, 117 209 M175 215 C176 217, 178 217, 179 214 M241 211 C242 213, 244 213, 245 210"
+                    fill="none"
+                    stroke="#fae0df"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.55"
+                  />
+                </g>
+
+                <!-- Soft contact shadow where top tier rests -->
+                <ellipse cx="180" cy="186" rx="68" ry="10.5" fill="#9c6064" opacity="0.34" />
+
+                <!-- TOP TIER -->
+                <g class="cake-tier-top">
+                  <path
+                    d="M116 130 L116 181 C116 190, 244 190, 244 181 L244 130 Z"
+                    fill="url(#topTierGrad)"
+                  />
+                  <!-- Delicate scalloped buttercream rim at tier junction -->
+                  <g fill="#faf2e9">
+                    <circle cx="122" cy="182" r="4" />
+                    <circle cx="131" cy="184" r="4.2" />
+                    <circle cx="141" cy="186" r="4.3" />
+                    <circle cx="151" cy="187" r="4.4" />
+                    <circle cx="161" cy="187.5" r="4.4" />
+                    <circle cx="171" cy="188" r="4.4" />
+                    <circle cx="181" cy="188" r="4.4" />
+                    <circle cx="191" cy="188" r="4.4" />
+                    <circle cx="201" cy="187.5" r="4.4" />
+                    <circle cx="211" cy="187" r="4.4" />
+                    <circle cx="221" cy="186" r="4.3" />
+                    <circle cx="231" cy="184" r="4.2" />
+                    <circle cx="239" cy="182" r="4" />
+                  </g>
+                  <!-- Subtle gold dots on top tier -->
+                  <g fill="#d8ab62" opacity="0.88">
+                    <circle cx="138" cy="166" r="1.8" />
+                    <circle cx="168" cy="171" r="2.1" />
+                    <circle cx="196" cy="164" r="1.9" />
+                    <circle cx="222" cy="170" r="2.0" />
+                  </g>
+
+                  <!-- Top icing ellipse -->
+                  <ellipse cx="180" cy="130" rx="64" ry="12" fill="url(#berryGlazeTop)" />
+                  <!-- Top tier glaze drips -->
+                  <path
+                    d="M116 130
+                       C116 139, 120 149, 125 149 C130 149, 132 138, 138 138 C144 138, 146 155, 152 155 C158 155, 160 141, 168 141
+                       C176 141, 178 151, 184 151 C190 151, 193 140, 200 140 C208 140, 210 157, 217 157 C223 157, 225 141, 232 140
+                       C237 139, 240 148, 242 148 C244 148, 244 138, 244 130
+                       C244 138, 116 138, 116 130 Z"
+                    fill="url(#berryGlaze)"
+                  />
+                  <!-- Top surface sheen -->
+                  <ellipse cx="166" cy="127" rx="28" ry="4.5" fill="#fae2e0" opacity="0.32" />
+                  <!-- Sugar pearls nestled on top -->
+                  <g fill="#f7e7cb" opacity="0.95">
+                    <circle cx="132" cy="132" r="2.2" />
+                    <circle cx="151" cy="136" r="1.8" />
+                    <circle cx="171" cy="135" r="2.2" />
+                    <circle cx="192" cy="136" r="1.9" />
+                    <circle cx="215" cy="133" r="2.1" />
+                    <circle cx="228" cy="128" r="1.8" />
+                  </g>
+                </g>
+
+                <!-- FIVE TAPERED BIRTHDAY CANDLES -->
+                <g class="candles-group" id="candles-group">
+                  <!-- Candle 1 (leftmost) -->
+                  <g class="candle" data-candle="0" transform="translate(136, 86)">
+                    <ellipse cx="4.5" cy="40" rx="6" ry="2.2" fill="#9c5e62" opacity="0.35" />
+                    <rect x="0.5" y="4" width="8" height="36" rx="3" fill="url(#candleIvory)" />
+                    <path d="M1 13 L8.2 10 M1 22 L8.2 19 M1 31 L8.2 28" stroke="#d8b57e" stroke-width="1.3" opacity="0.55" />
+                    <ellipse cx="4.5" cy="4.2" rx="4" ry="1.6" fill="#fff6eb" />
+                    <line x1="4.5" y1="4" x2="4.5" y2="-4" stroke="#3c2a26" stroke-width="1.6" stroke-linecap="round" />
+                    <circle class="wick-ember" cx="4.5" cy="-4.2" r="2" fill="#ff9f50" />
+                    <g class="candle-flame">
+                      <circle cx="4.5" cy="-14" r="18" fill="url(#flameGlow)" />
+                      <path class="flame-tongue" d="M4.5 -3 C0 -7, -1.2 -13.5, 4.5 -24.5 C10.2 -13.5, 9 -7, 4.5 -3 Z" fill="url(#flameOuter)" />
+                      <path class="flame-core" d="M4.5 -5.5 C2.2 -8, 2 -12.5, 4.5 -18.5 C7 -12.5, 6.8 -8, 4.5 -5.5 Z" fill="url(#flameInner)" />
+                    </g>
+                    <g class="candle-smoke" aria-hidden="true">
+                      <path class="smoke-wisp" d="M4.5 -5 C1 -18, 9 -28, 3 -42 C-1 -52, 7 -64, 2 -78" fill="none" stroke="rgba(242,233,225,0.68)" stroke-width="2.6" stroke-linecap="round" />
+                      <circle class="smoke-puff smoke-puff--1" cx="4.5" cy="-10" r="3.5" fill="rgba(242,233,225,0.45)" />
+                      <circle class="smoke-puff smoke-puff--2" cx="2.5" cy="-18" r="4.8" fill="rgba(242,233,225,0.34)" />
+                    </g>
+                  </g>
+
+                  <!-- Candle 2 -->
+                  <g class="candle" data-candle="1" transform="translate(156, 78)">
+                    <ellipse cx="4.5" cy="45" rx="6" ry="2.2" fill="#9c5e62" opacity="0.35" />
+                    <rect x="0.5" y="4" width="8" height="41" rx="3" fill="url(#candleRose)" />
+                    <path d="M1 14 L8.2 11 M1 24 L8.2 21 M1 34 L8.2 31" stroke="#f7dfd8" stroke-width="1.2" opacity="0.45" />
+                    <ellipse cx="4.5" cy="4.2" rx="4" ry="1.6" fill="#f7dfe0" />
+                    <line x1="4.5" y1="4" x2="4.5" y2="-4" stroke="#3c2a26" stroke-width="1.6" stroke-linecap="round" />
+                    <circle class="wick-ember" cx="4.5" cy="-4.2" r="2" fill="#ff9f50" />
+                    <g class="candle-flame">
+                      <circle cx="4.5" cy="-14" r="19" fill="url(#flameGlow)" />
+                      <path class="flame-tongue" d="M4.5 -3 C-0.2 -7.2, -1.4 -14, 4.5 -25.5 C10.4 -14, 9.2 -7.2, 4.5 -3 Z" fill="url(#flameOuter)" />
+                      <path class="flame-core" d="M4.5 -5.5 C2.2 -8.2, 2 -12.8, 4.5 -19 C7 -12.8, 6.8 -8.2, 4.5 -5.5 Z" fill="url(#flameInner)" />
+                    </g>
+                    <g class="candle-smoke" aria-hidden="true">
+                      <path class="smoke-wisp" d="M4.5 -5 C8 -17, -1 -30, 6 -44 C10 -54, 1 -68, 7 -82" fill="none" stroke="rgba(242,233,225,0.68)" stroke-width="2.6" stroke-linecap="round" />
+                      <circle class="smoke-puff smoke-puff--1" cx="4.5" cy="-10" r="3.6" fill="rgba(242,233,225,0.45)" />
+                      <circle class="smoke-puff smoke-puff--2" cx="6.5" cy="-19" r="5" fill="rgba(242,233,225,0.32)" />
+                    </g>
+                  </g>
+
+                  <!-- Candle 3 (center, slightly taller) -->
+                  <g class="candle" data-candle="2" transform="translate(175.5, 70)">
+                    <ellipse cx="4.5" cy="54" rx="6.2" ry="2.2" fill="#9c5e62" opacity="0.35" />
+                    <rect x="0.5" y="4" width="8" height="50" rx="3" fill="url(#candleGold)" />
+                    <path d="M1 15 L8.2 12 M1 25 L8.2 22 M1 35 L8.2 32 M1 45 L8.2 42" stroke="#fff3d2" stroke-width="1.2" opacity="0.5" />
+                    <ellipse cx="4.5" cy="4.2" rx="4" ry="1.6" fill="#fff0cb" />
+                    <line x1="4.5" y1="4" x2="4.5" y2="-4.5" stroke="#3c2a26" stroke-width="1.7" stroke-linecap="round" />
+                    <circle class="wick-ember" cx="4.5" cy="-4.7" r="2.1" fill="#ff9f50" />
+                    <g class="candle-flame">
+                      <circle cx="4.5" cy="-15" r="22" fill="url(#flameGlow)" />
+                      <path class="flame-tongue" d="M4.5 -3.5 C-0.5 -8, -1.7 -15, 4.5 -27.5 C10.7 -15, 9.5 -8, 4.5 -3.5 Z" fill="url(#flameOuter)" />
+                      <path class="flame-core" d="M4.5 -6 C2 -9, 1.8 -13.8, 4.5 -20.5 C7.2 -13.8, 7 -9, 4.5 -6 Z" fill="url(#flameInner)" />
+                    </g>
+                    <g class="candle-smoke" aria-hidden="true">
+                      <path class="smoke-wisp" d="M4.5 -6 C0 -19, 10 -33, 2 -48 C-2 -58, 8 -72, 4 -86" fill="none" stroke="rgba(242,233,225,0.72)" stroke-width="2.8" stroke-linecap="round" />
+                      <circle class="smoke-puff smoke-puff--1" cx="4.5" cy="-11" r="4" fill="rgba(242,233,225,0.48)" />
+                      <circle class="smoke-puff smoke-puff--2" cx="3.5" cy="-21" r="5.5" fill="rgba(242,233,225,0.34)" />
+                    </g>
+                  </g>
+
+                  <!-- Candle 4 -->
+                  <g class="candle" data-candle="3" transform="translate(195, 78)">
+                    <ellipse cx="4.5" cy="45" rx="6" ry="2.2" fill="#9c5e62" opacity="0.35" />
+                    <rect x="0.5" y="4" width="8" height="41" rx="3" fill="url(#candleIvory)" />
+                    <path d="M1 14 L8.2 11 M1 24 L8.2 21 M1 34 L8.2 31" stroke="#d8b57e" stroke-width="1.2" opacity="0.55" />
+                    <ellipse cx="4.5" cy="4.2" rx="4" ry="1.6" fill="#fff6eb" />
+                    <line x1="4.5" y1="4" x2="4.5" y2="-4" stroke="#3c2a26" stroke-width="1.6" stroke-linecap="round" />
+                    <circle class="wick-ember" cx="4.5" cy="-4.2" r="2" fill="#ff9f50" />
+                    <g class="candle-flame">
+                      <circle cx="4.5" cy="-14" r="19" fill="url(#flameGlow)" />
+                      <path class="flame-tongue" d="M4.5 -3 C-0.2 -7.2, -1.4 -14, 4.5 -25.5 C10.4 -14, 9.2 -7.2, 4.5 -3 Z" fill="url(#flameOuter)" />
+                      <path class="flame-core" d="M4.5 -5.5 C2.2 -8.2, 2 -12.8, 4.5 -19 C7 -12.8, 6.8 -8.2, 4.5 -5.5 Z" fill="url(#flameInner)" />
+                    </g>
+                    <g class="candle-smoke" aria-hidden="true">
+                      <path class="smoke-wisp" d="M4.5 -5 C1 -17, 10 -29, 3 -43 C-2 -55, 8 -67, 3 -81" fill="none" stroke="rgba(242,233,225,0.68)" stroke-width="2.6" stroke-linecap="round" />
+                      <circle class="smoke-puff smoke-puff--1" cx="4.5" cy="-10" r="3.6" fill="rgba(242,233,225,0.45)" />
+                      <circle class="smoke-puff smoke-puff--2" cx="2.5" cy="-19" r="5" fill="rgba(242,233,225,0.32)" />
+                    </g>
+                  </g>
+
+                  <!-- Candle 5 (rightmost) -->
+                  <g class="candle" data-candle="4" transform="translate(215, 86)">
+                    <ellipse cx="4.5" cy="40" rx="6" ry="2.2" fill="#9c5e62" opacity="0.35" />
+                    <rect x="0.5" y="4" width="8" height="36" rx="3" fill="url(#candleRose)" />
+                    <path d="M1 13 L8.2 10 M1 22 L8.2 19 M1 31 L8.2 28" stroke="#f7dfd8" stroke-width="1.2" opacity="0.45" />
+                    <ellipse cx="4.5" cy="4.2" rx="4" ry="1.6" fill="#f7dfe0" />
+                    <line x1="4.5" y1="4" x2="4.5" y2="-4" stroke="#3c2a26" stroke-width="1.6" stroke-linecap="round" />
+                    <circle class="wick-ember" cx="4.5" cy="-4.2" r="2" fill="#ff9f50" />
+                    <g class="candle-flame">
+                      <circle cx="4.5" cy="-14" r="18" fill="url(#flameGlow)" />
+                      <path class="flame-tongue" d="M4.5 -3 C0 -7, -1.2 -13.5, 4.5 -24.5 C10.2 -13.5, 9 -7, 4.5 -3 Z" fill="url(#flameOuter)" />
+                      <path class="flame-core" d="M4.5 -5.5 C2.2 -8, 2 -12.5, 4.5 -18.5 C7 -12.5, 6.8 -8, 4.5 -5.5 Z" fill="url(#flameInner)" />
+                    </g>
+                    <g class="candle-smoke" aria-hidden="true">
+                      <path class="smoke-wisp" d="M4.5 -5 C9 -18, 0 -29, 7 -42 C11 -52, 2 -64, 6 -78" fill="none" stroke="rgba(242,233,225,0.68)" stroke-width="2.6" stroke-linecap="round" />
+                      <circle class="smoke-puff smoke-puff--1" cx="4.5" cy="-10" r="3.5" fill="rgba(242,233,225,0.45)" />
+                      <circle class="smoke-puff smoke-puff--2" cx="6.5" cy="-18" r="4.8" fill="rgba(242,233,225,0.34)" />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- CUT LINE + REVEALED SLICE (visible during/after cutting the cake) -->
+                <g class="cake-cut-cavity" id="cake-cut-cavity" aria-hidden="true">
+                  <!-- Inner gap revealed in the cake when slice slides out -->
+                  <path d="M179 130 L216 146 L216 186 L179 175 Z" fill="#b8666b" opacity="0.52" />
+                  <path d="M179 130 L226 149 L226 244 L179 232 Z" fill="#7c4e53" opacity="0.32" />
+                </g>
+
+                <!-- Separated layered cake slice that gently slides out -->
+                <g class="cake-slice-group" id="cake-slice-group" aria-hidden="true">
+                  <!-- Slice back sponge face -->
+                  <path d="M180 185 L228 197 L228 246 L180 234 Z" fill="#f3dfc8" />
+                  <!-- Berry jam filling layers inside bottom slice -->
+                  <path d="M180 202 L228 214 L228 219 L180 207 Z" fill="#c96f75" />
+                  <path d="M180 218 L228 230 L228 235 L180 223 Z" fill="#e6a6a8" />
+                  <!-- Top tier cream slice -->
+                  <path d="M180 132 L218 143 L218 184 L180 174 Z" fill="#f7e6d2" />
+                  <path d="M180 148 L218 159 L218 164 L180 153 Z" fill="#c96f75" />
+                  <!-- Slice outer cream edge -->
+                  <path d="M218 143 L228 147 L228 188 L218 184 Z" fill="#e5d0bc" />
+                  <path d="M228 197 L238 201 L238 243 L228 246 Z" fill="#ddc6b2" />
+                  <!-- Slice berry glaze tops -->
+                  <path d="M180 132 L228 147 L218 143 Z" fill="#e9b2b3" />
+                  <path d="M180 185 L238 201 L228 197 Z" fill="#e6a6a8" />
+                  <!-- Subtle crisp highlight along cut edge -->
+                  <line x1="180" y1="132" x2="180" y2="174" stroke="#fff9f0" stroke-width="1" opacity="0.7" />
+                  <line x1="180" y1="185" x2="180" y2="234" stroke="#fff9f0" stroke-width="1" opacity="0.7" />
+                </g>
+
+                <!-- Delicate brass/gold cake knife (glides down during cut animation) -->
+                <g class="cake-knife" id="cake-knife" aria-hidden="true">
+                  <!-- Blade -->
+                  <path
+                    d="M174 28 L254 84 C258 87, 255 93, 246 92 L166 39 Z"
+                    fill="#f4eee7"
+                    stroke="#d2c7ba"
+                    stroke-width="1"
+                  />
+                  <path d="M176 31 L248 83" stroke="#ffffff" stroke-width="1.4" opacity="0.85" />
+                  <!-- Bolster -->
+                  <rect x="249" y="81" width="12" height="10" rx="2" transform="rotate(34 255 86)" fill="#d8ab62" />
+                  <!-- Warm walnut-gold handle -->
+                  <path
+                    d="M261 88 L306 120 C312 124, 310 132, 303 131 L255 97 Z"
+                    fill="#5c3e33"
+                    stroke="#d8ab62"
+                    stroke-width="1"
+                  />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Interactive controls & post-wish celebration -->
+            <div class="cake-actions" id="cake-actions">
+              <button type="button" id="btn-blow" class="btn btn--primary">
+                <span>Blow Out the Candles 🎂</span>
+              </button>
+            </div>
+
+            <!-- Celebratory message revealed after candles are blown out -->
+            <div class="wish-reveal" id="wish-reveal" hidden aria-live="polite">
+              <h2 class="wish-reveal__title" id="wish-title">Wish made? ✨</h2>
+              <p class="wish-reveal__copy" id="wish-copy">
+                Now let's cut the cake and celebrate properly.
+              </p>
+
+              <!-- Step 2: Cut the cake button (triggers slice animation + party poppers!) -->
+              <div class="cut-wrap" id="cut-wrap" hidden>
+                <button type="button" id="btn-cut" class="btn btn--primary">
+                  <span>Cut the Cake 🍰</span>
+                </button>
+              </div>
+
+              <!-- Step 3: FINAL SURPRISE BUTTON (ONLY visible after candles & cake cutting) -->
+              <div class="surprise-wrap" id="surprise-wrap" hidden>
+                <!-- ======================================================
+                     URL PLACEHOLDER: [FINAL_SURPRISE_URL]
+                     Replace [FINAL_SURPRISE_URL] below with your destination link
+                     e.g., href="https://your-surprise-link.example"
+                     ====================================================== -->
+                <a
+                  id="btn-surprise"
+                  class="btn btn--surprise"
+                  href="[FINAL_SURPRISE_URL]"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>One Last Surprise ❤️</span>
+                </a>
+                <p id="surprise-notice" class="surprise-notice" hidden>
+                  Replace <code>[FINAL_SURPRISE_URL]</code> in <code>index.html</code> with your
+                  surprise link so this button opens it directly.
+                </p>
+              </div>
+
+              <button type="button" id="btn-relight" class="text-relight-btn">
+                Light the candles again
+              </button>
+            </div>
+          </div>
+
+          <footer class="celebration-footer">
+            <span>Made for 29 December</span>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <!-- Static JavaScript (classic script works on GitHub Pages AND local file://) -->
+    <script src="./script.js" defer></script>
+  </body>
+</html>
